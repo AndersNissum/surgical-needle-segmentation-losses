@@ -1,7 +1,7 @@
 \section{Proposed Method}
 \label{sec:method}
 
-The method is a standard lightweight U-Net trained with three loss configurations that differ only in how they weight the classes.
+The method is a standard lightweight U-Net, trained with the three loss configurations defined in Section~\ref{sec:losses}.
 
 \subsection{Model}
 \label{sec:model}
@@ -42,7 +42,7 @@ with smoothing $s=1$, and the FT loss averages over a set of classes $C$:
 
 The weights $\alpha=0.7$ and $\beta=0.3$ are taken from Andersen et al.~\cite{andersen2021mobileunet}.
 As in the definition of Abraham and Khan~\cite{abraham2019focal}, $\alpha$ weights the false negatives, so missed pixels cost more than extra ones.
-The exponent of 0.75 is the value that Andersen et al.\ take from Abraham and Khan, who write the exponent as $1/\gamma$ with a focusing parameter of $\gamma=4/3$.
+The exponent of 0.75 is the value that Andersen et al.\ take from Abraham and Khan, who write it as $1/\gamma$ with a focusing parameter of $\gamma=4/3$.
 
 The two losses are combined as
 \begin{equation}

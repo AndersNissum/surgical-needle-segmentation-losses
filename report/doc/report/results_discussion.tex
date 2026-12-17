@@ -15,7 +15,7 @@ H1 and the learning speed are discussed first, followed by H2, the comparison wi
 \label{sec:h1}
 
 Adding the FT loss raises the needle IoU from $0.580\pm0.030$ with CE to $0.625\pm0.009$ with CE~+~FT (all) and $0.634\pm0.015$ with CE~+~FT (present).
-All six CE~+~FT runs score higher than all three CE runs: the lowest reaches 0.617, and the highest CE run 0.607.
+All six CE~+~FT runs score higher than all three CE runs: the lowest, at 0.617, is above the best CE run, at 0.607.
 With three seeds per configuration, this complete separation corresponds to $p=0.05$ in a one-sided permutation test, the smallest value that three seeds allow.
 The results therefore support H1, although the evidence is limited.
 
@@ -52,7 +52,7 @@ CE~+~FT (present) reaches an IoU of 0.5 after $22\pm8$ epochs in all three seeds
 CE~+~FT (all) never reaches it.
 
 The total training time does not reflect this advantage, because runs continue for many epochs with only small improvements once the curves have levelled off.
-A run takes between 50 and 75 minutes on average, depending on the configuration.
+A run took between 50 and 75 minutes on average, depending on the configuration.
 
 \begin{table}[tbp]
   \centering
@@ -92,8 +92,8 @@ Instead, 98\% of these pixels are predicted as suture pad, which surrounds them 
 Figure~\ref{fig:presence} shows why: insertion points are present in only about 1\% of crops and 13\% of batches, while every other class is present in almost every batch.
 In about 87\% of training steps, the term of the insertion points in the FT loss can therefore only push their probability towards zero, as derived in Section~\ref{sec:absent}.
 
-When absent classes are left out, CE~+~FT (present) learns the class in every seed, with an IoU of $0.842\pm0.005$, which supports H2.
-Its models predict about 5,500 insertion point pixels, of which about 4,800 are correct, and the needle IoU does not drop (0.634, while CE~+~FT (all) reaches 0.625).
+When absent classes are left out, CE~+~FT (present) learns the class in every seed, with an IoU of $0.842\pm0.005$, as H2 predicts.
+Its models predict about 5,500 insertion point pixels, of which about 4,800 are correct, and its needle IoU of 0.634 is similar to the 0.625 of CE~+~FT (all).
 
 CE learns the insertion points late and only in two seeds, which reach 0.810 and 0.815.
 The third seed never predicts the class, which explains the large spread in the mean IoU of CE ($0.783\pm0.100$).
@@ -140,9 +140,8 @@ Neither change improves the needle IoU.
 On the validation set, it is $0.639\pm0.008$ with needle probability 0.9 and $0.640\pm0.003$ with the multi-kernel output layer, compared with $0.645\pm0.021$ without either change.
 The test results agree, at 0.632 and 0.629 for the two changes and 0.634 without them, and all differences are smaller than the spread between seeds.
 The multi-kernel output layer also lowers the insertion point IoU slightly, from $0.842\pm0.005$ to $0.822\pm0.014$.
-Neither the needle probability nor the output layer therefore explains the gap.
 
-Averaging the IoU per test image instead of over all pixels does not explain it either, as this lowers the needle IoU of CE~+~FT (present) from 0.634 to 0.611 and would widen the gap.
+Averaging the IoU per test image instead of over all pixels does not explain the gap either, as this lowers the needle IoU of CE~+~FT (present) from 0.634 to 0.611 and would widen the gap.
 Whether Andersen et al.\ evaluated full images or crops remains open, as do the other differences listed in Section~\ref{sec:training}: the patch size, the decoder, the optimiser and regularisation, and the epoch selection.
 
 \subsection{Limitations}
