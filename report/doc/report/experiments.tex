@@ -1,0 +1,79 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Dataset}
+\label{sec:dataset}
+
+The laboratory dataset~\cite{andersen2021mobileunet,sdu2021labdata} contains 298 images from a robotic suturing setup, labelled with six classes: background, tool shaft, tool end-effector, needle, suture pad and needle insertion points (Figure~\ref{fig:examples}).
+The published split into 180 training, 59 validation and 59 test images is used unchanged.
+Most images are $1280\times800$ pixels, and 18 are $1280\times832$.
+
+The file names show three groups of images.
+There are 180 frames from the left and right cameras of a stereo rig, 100 frames from three recordings that all show the suture pad and a tool, and 18 frames from two later recordings.
+Only these 18 frames contain insertion points, which appear in 17 of them: 11 training, 3 validation and 3 test images.
+
+The classes are highly imbalanced (Table~\ref{tab:classes}).
+Background and the suture pad cover 98\% of all pixels, while the needle and the insertion points together cover less than 0.1\%.
+The needle appears in almost every image, with a median size of 552 pixels in the images that contain it.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Share of all pixels belonging to each class, and the number of images in each split that contain the class.}
+  \label{tab:classes}
+  \resizebox{\columnwidth}{!}{\input{material/src/class_table.tex}}
+\end{table}
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{material/src/data_examples.png}
+  \caption{One training image from each of the three groups (top) and the same image with its labels overlaid (bottom). The display colours differ from those in the label files. The needles are hard to see at this scale; Figure~\ref{fig:predictions} shows a close-up.}
+  \label{fig:examples}
+\end{figure*}
+
+The split interleaves frames from the same recordings.
+Among the stereo frames, those whose number ends in 0, 1, 2, 5, 6 or 7 are in the training set, those ending in 3 or 8 in the validation set, and those ending in 4 or 9 in the test set.
+Every stereo test frame therefore has neighbouring frames in the training set.
+
+Similarly, the three test images with insertion points come from a recording that also contributes five training images.
+The test scores are therefore probably optimistic.
+This applies equally to the results of Andersen et al., which use the same split.
+
+\subsection{Configurations and training}
+\label{sec:training}
+
+The three configurations of Section~\ref{sec:losses} were each trained with seeds 0, 1 and 2, which gave nine runs.
+The seed controlled the initialisation of the decoder and the random crops, flips and gamma values.
+
+Training used Adam~\cite{kingma2015adam} with a learning rate of $3\cdot10^{-4}$ and batches of 12 crops, and one epoch consisted of 1,440 crops, or 120 batches.
+The learning rate was divided by 10 when the validation mean IoU had not improved for eight epochs, and training stopped after 20 epochs without improvement.
+The weights from the epoch with the highest validation mean IoU were used for testing.
+
+The first runs of CE and CE~+~FT (all) were limited to 100 epochs.
+By then, CE~+~FT (all) had converged, with its learning rate reduced to $3\cdot10^{-6}$ or lower, and it had not learned the insertion points in any seed: their validation IoU stayed at zero throughout.
+CE, however, was still improving.
+CE was therefore retrained with a limit of 200 epochs, and CE~+~FT (present) was added to test H2, also with a limit of 200 epochs.
+The CE~+~FT (all) results reported below are from the 100-epoch runs.
+
+Two extra configurations, both based on CE~+~FT (present), were trained later to investigate the gap in needle IoU to the state of the art (Section~\ref{sec:gap}).
+The first raised the needle probability from 0.5 to 0.9.
+The second replaced the single output kernel with the multi-kernel output layer of Andersen et al., with $1\times1$, $3\times3$ and $5\times5$ kernels on the last decoder features.
+As in their paper, the loss was averaged over the three outputs, and their softmax probabilities were averaged for prediction.
+Both were trained with three seeds and a limit of 200 epochs.
+
+Training ran on the graphics processor of a MacBook Pro with an Apple M3 Pro chip, using the Metal Performance Shaders backend of PyTorch.
+One epoch, including validation, took about 30 seconds.
+
+The training of Andersen et al.~\cite{andersen2021mobileunet} differs in several respects.
+They used $224\times224$ patches with a fixed number of oversampled patches per class, RAdam with Lookahead, dropout and L2 regularisation, and selected the epoch with the lowest combined training and validation loss.
+Their decoder also differs, since K1 has more parameters than the model here (Section~\ref{sec:model}).
+
+\subsection{Evaluation}
+\label{sec:evaluation}
+
+For each class, the IoU is computed over all test pixels together, by summing the intersections and unions of the 59 test images before dividing.
+The mean IoU is defined as in Andersen et al., whose reported means equal the average of their five class values.
+Results are given as the mean and sample standard deviation over the three seeds.
+For the results of Andersen et al., it is not specified whether the IoU is computed per image or over all pixels, or on full images or crops.
+
+To measure how quickly each configuration learns, the number of epochs until the validation IoU of a class first reaches a threshold is counted: 0.55 for the needle and 0.5 for the insertion points.
+The thresholds were chosen by hand, but needle thresholds of 0.5 and 0.6 give the same ranking of the configurations.

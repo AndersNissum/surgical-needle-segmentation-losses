@@ -1,0 +1,15 @@
+\begin{abstract}
+Automating robotic suturing requires the suture needle to be found in camera images, yet the needle covers only 0.06\% of the pixels in the dataset used here.
+This report studies how the loss function affects the segmentation of the needle and other rare classes with a lightweight U-Net.
+It uses the public laboratory dataset of Andersen et al.\ and treats their published Mobile-U-Net results as the state of the art.
+
+Three loss configurations are compared, each trained with three seeds: cross-entropy (CE) alone, and CE combined with the Focal Tversky (FT) loss in two variants.
+In CE~+~FT (all), the FT loss includes every class in every training batch.
+In CE~+~FT (present), it only includes the classes that are present in the batch.
+
+Results are measured with the intersection over union (IoU), where 1 is a perfect match.
+Adding the FT loss raises the needle IoU from 0.58 to about 0.63, and the needle is learned three to four times faster.
+However, CE~+~FT (all) never learns the rarest class, the needle insertion points, because a class that is absent from a batch can only lower its term in the FT loss by never being predicted.
+CE~+~FT (present) avoids this, reaching an IoU of 0.84 for the insertion points and the best overall result of the three.
+The needle IoU still stays below the published results, and the two possible causes that were tested do not close this gap.
+\end{abstract}

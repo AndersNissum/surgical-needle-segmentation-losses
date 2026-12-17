@@ -1,0 +1,35 @@
+# Dataset (lives in ~/data/surgical-seg, not in this repo)
+Images/
+Labels/
+
+# Model weights
+*.pt
+*.pth
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# LaTeX build output
+report/doc/*.aux
+report/doc/*.log
+report/doc/*.bbl
+report/doc/*.bcf
+report/doc/*.blg
+report/doc/*.out
+report/doc/*.run.xml
+report/doc/*.atfi
+report/doc/*.upa
+report/doc/*.upb
+report/doc/_minted-*/
+report/doc/.report_timestamp
+report/doc/report.pdf
+runs/smoke/

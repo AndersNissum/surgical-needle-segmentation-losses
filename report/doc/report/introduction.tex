@@ -1,0 +1,36 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Robot-assisted surgery is moving towards the automation of individual surgical tasks such as suturing.
+To place a stitch on its own, a robot must know where the suture needle is.
+The position of the tools can be calculated from the robot's joint positions, but the needle has to be found in the camera images~\cite{andersen2021mobileunet}.
+
+Semantic segmentation, which assigns a class to every pixel of an image, is one way to find it.
+Its quality is measured here with the intersection over union (IoU) of each class: the number of pixels that are both predicted and labelled as the class, divided by the number of pixels that are either.
+An IoU of 1 is a perfect match.
+The mean IoU is the average over all classes except the background.
+
+The needle is a hard target for segmentation, since it is thin and small and tends to blend in with its surroundings~\cite{andersen2021mobileunet}.
+In the dataset used here, it accounts for only 0.06\% of all pixels.
+
+Andersen et al.~\cite{andersen2021mobileunet} segment tools, needles and a suture pad in real time with Mobile-U-Net, a U-Net with a lightweight MobileNetV2 encoder.
+They train it with the mean of the cross-entropy (CE) loss and the Focal Tversky (FT) loss, which they found to work better than the individual losses.
+Their published results on the same laboratory dataset serve as the state of the art in this report.
+
+This report asks the following question: \emph{does adding the FT loss to the CE loss improve needle segmentation, and what does it cost for rare classes?}
+Two hypotheses are tested.
+
+\begin{description}
+  \item[H1] The CE loss averages over pixels, so the needle has little influence on it. The FT loss averages over classes, so adding it should improve the IoU of the needle.
+  \item[H2] When a class is absent from a training batch, its term in the FT loss can only improve if the class is not predicted at all. A class that is absent from most batches should therefore be suppressed, and leaving absent classes out of the FT loss should prevent this.
+\end{description}
+
+H2 was formulated after the first experiments showed that one class was never learned, which was already visible on the validation set (Section~\ref{sec:training}).
+
+In summary, this report:
+\begin{itemize}
+  \item trains a Mobile-U-Net-style model in PyTorch with three seeds on the public dataset;
+  \item compares three loss configurations, measuring both the test IoU and how quickly the needle and the insertion points are learned;
+  \item explains why adding the FT loss suppresses the needle insertion points when absent classes are included, and shows that leaving them out recovers this class;
+  \item tests two possible causes of the remaining gap in needle IoU to the state of the art.
+\end{itemize}

@@ -1,0 +1,17 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+This report asks whether adding the FT loss to the CE loss improves needle segmentation, and what it costs for rare classes.
+Adding it raises the needle IoU from 0.580 to 0.625 and 0.634, which supports H1, and the needle is learned three to four times faster.
+
+The cost depends on how the FT loss treats absent classes.
+For the needle, which is present in almost every batch, the FT loss improves segmentation.
+The insertion points, however, are absent from about 87\% of batches and are never learned when the FT loss includes every class.
+Leaving absent classes out recovers them (IoU 0.842) without losing the needle gain, which supports H2.
+
+With this change, a simple model with a single output kernel reaches a mean IoU of 0.856, above the 0.785 of K1, the comparable model of Andersen et al., although this comparison is only indicative (Section~\ref{sec:sota}).
+Its needle IoU nevertheless stays about 0.1 below the published results, and neither a higher needle probability nor the multi-kernel output layer closes this gap.
+
+Future work should look for the cause of the needle gap among the remaining differences (Section~\ref{sec:gap}), and evaluate on a split without shared recordings and on real surgical images.
+
+% TODO: add the link to the code repository here, if you want to include it.

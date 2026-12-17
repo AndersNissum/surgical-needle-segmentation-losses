@@ -1,0 +1,37 @@
+% Layout: change twocolumn to onecolumn for a single-column report.
+\documentclass[a4paper,10pt,twocolumn]{article}
+
+\usepackage[margin=2cm]{geometry}
+\setlength{\columnsep}{0.6cm}
+\usepackage[colorlinks,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
+\input{shared.tex}
+\usepackage{booktabs}
+
+\usepackage[backend=biber,sorting=none]{biblatex}
+\addbibresource{references.bib}
+\renewcommand*{\bibfont}{\normalfont\normalsize\raggedright}
+
+\medmuskip=4mu plus 2mu minus 1mu
+
+\setlength{\parskip}{2mm}
+\setlength{\parindent}{0mm}
+
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.7}
+
+\begin{document}
+
+\maketitle
+
+\input{report/abstract.tex}
+\input{report/introduction.tex}
+\input{report/related_work.tex}
+\input{report/method.tex}
+\input{report/experiments.tex}
+\input{report/results_discussion.tex}
+\input{report/conclusion.tex}
+
+\printbibliography
+
+\end{document}

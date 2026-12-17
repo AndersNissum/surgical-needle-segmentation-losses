@@ -1,0 +1,13 @@
+{
+  "loss": "combo",
+  "seed": 0,
+  "name": "combo_seed0",
+  "epochs": 100,
+  "patience": 20,
+  "crops_per_epoch": 1440,
+  "crop_size": 256,
+  "needle_fraction": 0.5,
+  "batch_size": 12,
+  "lr": 0.0003,
+  "encoder_weights": "imagenet"
+}

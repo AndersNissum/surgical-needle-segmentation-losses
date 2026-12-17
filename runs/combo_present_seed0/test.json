@@ -1,0 +1,11 @@
+{
+  "best_epoch": 40,
+  "val_miou": 0.8507765173912049,
+  "test_miou": 0.8496877670288085,
+  "test_iou_Background": 0.996938943862915,
+  "test_iou_Tool shaft": 0.9388683438301086,
+  "test_iou_Needle": 0.61762535572052,
+  "test_iou_Suture pad": 0.9885675311088562,
+  "test_iou_Tool end-effector": 0.8657289147377014,
+  "test_iou_Insertion points": 0.8376486897468567
+}

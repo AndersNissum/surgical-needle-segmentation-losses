@@ -1,0 +1,14 @@
+{
+  "loss": "combo_present",
+  "seed": 1,
+  "name": "combo_present_multi_seed1",
+  "epochs": 200,
+  "patience": 20,
+  "crops_per_epoch": 1440,
+  "crop_size": 256,
+  "needle_fraction": 0.5,
+  "batch_size": 12,
+  "lr": 0.0003,
+  "head": "multi",
+  "encoder_weights": "imagenet"
+}

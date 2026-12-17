@@ -1,0 +1,31 @@
+\section{Related Work}
+\label{sec:related_work}
+
+\paragraph{Segmentation networks.}
+U-Net~\cite{ronneberger2015unet} combines an encoder, which reduces the image to increasingly abstract features, with a decoder that restores the full resolution.
+Skip connections copy encoder features to the decoder at each resolution and preserve the fine detail that thin structures need.
+
+For real-time use, the encoder can be replaced by a lightweight network such as MobileNetV2~\cite{sandler2018mobilenetv2}, which is built from depthwise separable convolutions and inverted residual blocks.
+Encoders pretrained on ImageNet~\cite{deng2009imagenet} are a common starting point when little labelled data is available.
+
+\paragraph{Surgical tools and needles.}
+Early methods for detecting and tracking surgical tools relied on colour, image gradients and hand-crafted features~\cite{bouget2017review}.
+The 2017 Robotic Instrument Segmentation Challenge~\cite{allan2019challenge} gave deep segmentation networks a common benchmark, and U-Net-like networks with pretrained encoders improved on earlier results~\cite{shvets2018instrument}.
+Previous approaches to needle localisation often relied on painted needles, fiducial markers or custom grippers, which are not feasible in a sterile clinical environment~\cite{andersen2021mobileunet}.
+
+\paragraph{Losses for imbalanced classes.}
+The CE loss is the standard loss for segmentation, but it weights every pixel equally, so on imbalanced data the large classes dominate it.
+Region-based losses instead optimise the overlap between prediction and ground truth for each class.
+Examples are the Dice loss~\cite{milletari2016vnet}, the generalised Dice loss~\cite{sudre2017generalised}, the Tversky loss, which weights false negatives and false positives differently~\cite{salehi2017tversky}, and the FT loss~\cite{abraham2019focal}, which adds an exponent that shifts the focus towards poorly segmented classes.
+
+Such losses are often combined with the CE loss.
+For example, nnU-Net trains with the sum of the Dice and CE losses~\cite{isensee2021nnunet}.
+
+Region-based losses also need a rule for classes that are absent from a batch, that is, have no pixels in it.
+The Dice loss of the \texttt{segmentation-\allowbreak models-\allowbreak pytorch} library, for example, sets the loss of such classes to zero~\cite{iakubovskii2019smp}.
+For the loss of Andersen et al.~\cite{andersen2021mobileunet}, this detail is not specified.
+
+\paragraph{State of the art.}
+On the laboratory dataset, Andersen et al.~\cite{andersen2021mobileunet} compare three output layers for Mobile-U-Net, each trained with three seeds: one $1\times1$ kernel, three $1\times1$ kernels, and three kernels of size $1\times1$, $3\times3$ and $5\times5$.
+This report compares with the first, the baseline K1, and with the last, called K1,\,K3,\,K5 (Table~\ref{tab:results}).
+The latter scores higher than K1 on every class, with a needle IoU of 0.752 compared with 0.730.

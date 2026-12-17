@@ -1,0 +1,157 @@
+\section{Results and Discussion}
+\label{sec:results_discussion}
+
+Table~\ref{tab:results} gives the test IoU of the three configurations next to the state of the art.
+H1 and the learning speed are discussed first, followed by H2, the comparison with the state of the art, the needle gap and the limitations.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Test IoU per class, as mean $\pm$ sample standard deviation over three seeds. The values of Andersen et al.~\cite{andersen2021mobileunet} are rounded to three decimals. Bold marks the highest value in each row at the precision shown.}
+  \label{tab:results}
+  \input{material/src/results_table.tex}
+\end{table*}
+
+\subsection{Needle segmentation (H1)}
+\label{sec:h1}
+
+Adding the FT loss raises the needle IoU from $0.580\pm0.030$ with CE to $0.625\pm0.009$ with CE~+~FT (all) and $0.634\pm0.015$ with CE~+~FT (present).
+All six CE~+~FT runs score higher than all three CE runs: the lowest reaches 0.617, and the highest CE run 0.607.
+With three seeds per configuration, this complete separation corresponds to $p=0.05$ in a one-sided permutation test, the smallest value that three seeds allow.
+The results therefore support H1, although the evidence is limited.
+
+This difference is not explained by CE stopping too early.
+All CE runs had their learning rate reduced to $3\cdot10^{-6}$ or lower before they ended, so large further gains are unlikely.
+
+The confusion matrices in Figure~\ref{fig:confusion} show where the gain comes from.
+With CE, 17\% of the needle pixels are predicted as background, compared with 11\% for both CE~+~FT configurations.
+The share of needle pixels that is found rises from 69\% to about 80\%, while the share of needle predictions that are correct drops slightly, from 78\% to 75\%.
+This trade follows from $\alpha>\beta$ (Section~\ref{sec:losses}).
+
+Per test image, the median needle IoU is 0.53 with CE and 0.61 and 0.64 with the two CE~+~FT configurations.
+The needle IoU falls below 0.3 in five images with CE and in two with each CE~+~FT configuration.
+Larger needles are segmented somewhat better, with a Spearman correlation of about 0.4 between needle size and IoU in all three configurations.
+
+For the other classes, the tool shaft and suture pad differ by at most 0.002 between the configurations, and the tool end-effector improves slightly, by up to 0.01.
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{material/src/confusion_matrices.png}
+  \caption{Confusion matrices on the test set, summed over the three seeds of each configuration. Each row shows where the pixels of one true class end up, as a percentage of that row, so the diagonal is the share of each class that is found. Shaft, pad, end-effector and insertion are short for tool shaft, suture pad, tool end-effector and insertion points.}
+  \label{fig:confusion}
+\end{figure*}
+
+\subsection{Learning speed}
+\label{sec:speed}
+
+Both CE~+~FT configurations learn the needle much faster (Table~\ref{tab:speed} and Figure~\ref{fig:curves}).
+They reach a validation needle IoU of 0.55 after $19\pm3$ and $18\pm4$ epochs, about four times sooner than CE, which needs $80\pm15$.
+With a threshold of 0.5, they need about three times fewer epochs: $13\pm2$ and $12\pm1$, compared with $37\pm3$ for CE.
+
+For the insertion points, the difference is even larger.
+CE~+~FT (present) reaches an IoU of 0.5 after $22\pm8$ epochs in all three seeds, while CE needs $98\pm6$ epochs and gets there in only two seeds.
+CE~+~FT (all) never reaches it.
+
+The total training time does not reflect this advantage, because runs continue for many epochs with only small improvements once the curves have levelled off.
+A run takes between 50 and 75 minutes on average, depending on the configuration.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Epochs until the validation IoU of the needle and of the insertion points first reaches the given threshold, as mean $\pm$ sample standard deviation over the seeds that reached it. The number of seeds that reached it is given in brackets, Limit is the maximum number of epochs, and Insertion is short for insertion points.}
+  \label{tab:speed}
+  \resizebox{\columnwidth}{!}{\input{material/src/training_cost_table.tex}}
+\end{table}
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{material/src/learning_curves.png}
+  \caption{Validation mean IoU, needle IoU and insertion point IoU after each epoch, with one line per run. Runs end at their epoch limit (Table~\ref{tab:speed}) or earlier through early stopping.}
+  \label{fig:curves}
+\end{figure*}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\columnwidth]{material/src/class_presence.png}
+  \caption{Share of training crops and of batches of 12 crops that contain at least one pixel of each class, from replaying the crop sampling for five epochs with seed 0.}
+  \label{fig:presence}
+\end{figure}
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{material/src/predictions.png}
+  \caption{Test image with two needles and five insertion points, zoomed in. From left to right: ground truth and the predictions of the seed 0 models of CE, CE~+~FT (all) and CE~+~FT (present).}
+  \label{fig:predictions}
+\end{figure*}
+
+\subsection{Insertion points (H2)}
+\label{sec:h2}
+
+CE~+~FT (all) reaches an insertion point IoU of 0.000 in all three seeds.
+None of its models predicts a single test pixel as this class, although the test set contains 5,025 insertion point pixels.
+Instead, 98\% of these pixels are predicted as suture pad, which surrounds them (Figure~\ref{fig:confusion}).
+
+Figure~\ref{fig:presence} shows why: insertion points are present in only about 1\% of crops and 13\% of batches, while every other class is present in almost every batch.
+In about 87\% of training steps, the term of the insertion points in the FT loss can therefore only push their probability towards zero, as derived in Section~\ref{sec:absent}.
+
+When absent classes are left out, CE~+~FT (present) learns the class in every seed, with an IoU of $0.842\pm0.005$, which supports H2.
+Its models predict about 5,500 insertion point pixels, of which about 4,800 are correct, and the needle IoU does not drop (0.634, while CE~+~FT (all) reaches 0.625).
+
+CE learns the insertion points late and only in two seeds, which reach 0.810 and 0.815.
+The third seed never predicts the class, which explains the large spread in the mean IoU of CE ($0.783\pm0.100$).
+
+In Figure~\ref{fig:predictions}, the seed 0 models of all three configurations find both needles.
+CE and CE~+~FT (present) also mark the insertion points, while CE~+~FT (all) predicts them as suture pad.
+
+With only three test images, these insertion point results are uncertain.
+The contrast between 0.000 in every CE~+~FT (all) run and about 0.84 in every CE~+~FT (present) run is, however, much larger than this uncertainty.
+
+\subsection{Comparison with the state of the art}
+\label{sec:sota}
+
+CE~+~FT (present) reaches a mean IoU of $0.856\pm0.006$.
+This is higher than the 0.785 of K1 and slightly below the 0.871 of K1,\,K3,\,K5.
+Its IoU for the tool shaft, tool end-effector and suture pad is close to or above that of both published models, and its insertion point IoU of 0.842 is close to the 0.853 of K1,\,K3,\,K5.
+
+The needle is the exception, with an IoU of 0.634, about 0.1 below K1 (0.730) and K1,\,K3,\,K5 (0.752).
+Two possible causes are tested in Section~\ref{sec:gap}: the needle oversampling of Andersen et al., who sample each needle patch 45 times, and their multi-kernel output layer.
+
+The suture pad also differs strongly, with an IoU of 0.989 in every configuration here, but 0.873 for K1 and 0.935 for K1,\,K3,\,K5.
+For the largest foreground class, such a gap could come from the training or from how the IoU is computed, and the available information does not show which.
+All comparisons with the state of the art are therefore indicative.
+
+K1 has an insertion point IoU of $0.537\pm0.467$.
+This spread is very similar to that of CE here ($0.542\pm0.469$), where one seed never predicts the class.
+A similar pattern could explain the published spread, but the setups differ too much to tell.
+
+\subsection{Investigating the needle gap}
+\label{sec:gap}
+
+Table~\ref{tab:gap} compares CE~+~FT (present) with the two extra configurations of Section~\ref{sec:training}.
+The configurations are compared on the validation set first, so that the test set is not used to choose between them.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{The two extra configurations, both based on CE~+~FT (present) and trained with three seeds each. Validation scores are taken at the epoch selected for testing, and insertion is short for insertion points. The values of Andersen et al.~\cite{andersen2021mobileunet} are test results, rounded to three decimals.}
+  \label{tab:gap}
+  \setlength{\tabcolsep}{4pt}
+  \input{material/src/gap_table.tex}
+\end{table*}
+
+Neither change improves the needle IoU.
+On the validation set, it is $0.639\pm0.008$ with needle probability 0.9 and $0.640\pm0.003$ with the multi-kernel output layer, compared with $0.645\pm0.021$ without either change.
+The test results agree, at 0.632 and 0.629 for the two changes and 0.634 without them, and all differences are smaller than the spread between seeds.
+The multi-kernel output layer also lowers the insertion point IoU slightly, from $0.842\pm0.005$ to $0.822\pm0.014$.
+Neither the needle probability nor the output layer therefore explains the gap.
+
+Averaging the IoU per test image instead of over all pixels does not explain it either, as this lowers the needle IoU of CE~+~FT (present) from 0.634 to 0.611 and would widen the gap.
+Whether Andersen et al.\ evaluated full images or crops remains open, as do the other differences listed in Section~\ref{sec:training}: the patch size, the decoder, the optimiser and regularisation, and the epoch selection.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}
+  \item The split interleaves frames from the same recordings, including the three test images with insertion points (Section~\ref{sec:dataset}), so the test set is not independent of the training set.
+  \item Three seeds give limited statistical power. Apart from the needle probability and the output layer (Section~\ref{sec:gap}), the hyperparameters were not varied, including the crop size, $\alpha$, $\beta$ and the FT exponent.
+  \item CE~+~FT (all) had a lower epoch limit (100) than the other configurations, although it had converged.
+  \item The needle gap to the state of the art remains unexplained (Section~\ref{sec:gap}).
+  \item The images come from a laboratory setup and are not representative of real surgery, as Andersen et al.\ also note~\cite{andersen2021mobileunet}.
+\end{itemize}

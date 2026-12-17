@@ -1,0 +1,14 @@
+{
+  "loss": "combo_present",
+  "seed": 0,
+  "name": "combo_present_needle09_seed0",
+  "epochs": 200,
+  "patience": 20,
+  "crops_per_epoch": 1440,
+  "crop_size": 256,
+  "needle_fraction": 0.9,
+  "batch_size": 12,
+  "lr": 0.0003,
+  "head": "single",
+  "encoder_weights": "imagenet"
+}

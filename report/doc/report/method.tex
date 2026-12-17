@@ -1,0 +1,85 @@
+\section{Proposed Method}
+\label{sec:method}
+
+The method is a standard lightweight U-Net trained with three loss configurations that differ only in how they weight the classes.
+
+\subsection{Model}
+\label{sec:model}
+
+The model is a U-Net~\cite{ronneberger2015unet} with a MobileNetV2 encoder~\cite{sandler2018mobilenetv2} pretrained on ImageNet~\cite{deng2009imagenet}.
+It is built with version 0.6.0 of the \texttt{segmentation-\allowbreak models-\allowbreak pytorch} library~\cite{iakubovskii2019smp} in PyTorch~\cite{paszke2019pytorch}.
+
+The decoder has five blocks with 256, 128, 64, 32 and 16 channels.
+Each block doubles the resolution by nearest-neighbour upsampling, concatenates the encoder features of the same resolution and applies two $3\times3$ convolutions, each followed by batch normalisation and a rectified linear unit.
+A final $3\times3$ convolution, the library default, maps the 16 channels to the six classes, and a softmax turns the result into class probabilities.
+
+The model has 6.63 million parameters; K1 has 7.99 million~\cite{andersen2021mobileunet}.
+The model's single output kernel is $3\times3$ rather than $1\times1$, but Andersen et al.\ found that single $3\times3$ or $5\times5$ kernels gave results no better or worse than their $1\times1$ baseline, so K1 is the closest comparison.
+
+\subsection{Loss functions}
+\label{sec:losses}
+
+Let $p_{ic}$ be the predicted probability that pixel $i$ belongs to class $c$, and $g_{ic}\in\{0,1\}$ the ground truth.
+Over the $N$ pixels of a batch, the CE loss is
+\begin{equation}
+  \mathcal{L}_{\mathrm{CE}} = -\frac{1}{N}\sum_{i=1}^{N}\sum_{c} g_{ic}\log p_{ic}.
+\end{equation}
+
+For the FT loss, soft counts of true positives, false negatives and false positives are summed over all pixels of the batch for each class:
+\begin{align}
+  \mathrm{TP}_c &= \textstyle\sum_i p_{ic}\,g_{ic}, \nonumber\\
+  \mathrm{FN}_c &= \textstyle\sum_i (1-p_{ic})\,g_{ic}, \\
+  \mathrm{FP}_c &= \textstyle\sum_i p_{ic}\,(1-g_{ic}). \nonumber
+\end{align}
+The Tversky index of class $c$ is
+\begin{equation}
+  \mathrm{TI}_c=\frac{\mathrm{TP}_c+s}{\mathrm{TP}_c+\alpha\,\mathrm{FN}_c+\beta\,\mathrm{FP}_c+s},
+\end{equation}
+with smoothing $s=1$, and the FT loss averages over a set of classes $C$:
+\begin{equation}
+  \mathcal{L}_{\mathrm{FT}}=\frac{1}{|C|}\sum_{c\in C}\left(1-\mathrm{TI}_c\right)^{0.75}.
+\end{equation}
+
+The weights $\alpha=0.7$ and $\beta=0.3$ are taken from Andersen et al.~\cite{andersen2021mobileunet}.
+As in the definition of Abraham and Khan~\cite{abraham2019focal}, $\alpha$ weights the false negatives, so missed pixels cost more than extra ones.
+The exponent of 0.75 is the value that Andersen et al.\ take from Abraham and Khan, who write the exponent as $1/\gamma$ with a focusing parameter of $\gamma=4/3$.
+
+The two losses are combined as
+\begin{equation}
+  \mathcal{L}=\tfrac{1}{2}\left(\mathcal{L}_{\mathrm{CE}}+\mathcal{L}_{\mathrm{FT}}\right).
+\end{equation}
+Three configurations are compared:
+\begin{itemize}
+  \item \textbf{CE}: the CE loss alone.
+  \item \textbf{CE~+~FT (all)}: $\mathcal{L}$, with $C$ containing all six classes.
+  \item \textbf{CE~+~FT (present)}: $\mathcal{L}$, with $C$ containing only the classes that have at least one pixel in the ground truth of the batch.
+\end{itemize}
+
+\subsection{Why absent classes matter}
+\label{sec:absent}
+
+If class $c$ is absent from a batch, then $\mathrm{TP}_c=\mathrm{FN}_c=0$, and the Tversky index reduces to
+\begin{equation}
+  \mathrm{TI}_c = \frac{s}{\beta\,\mathrm{FP}_c+s}.
+\end{equation}
+The term of class $c$ in the FT loss is then only close to zero if $\mathrm{FP}_c$ is close to zero, that is, if the model gives class $c$ almost no probability anywhere in the batch.
+
+A probability of only 0.01 for class $c$ on every pixel of a batch of 12 crops of $256\times256$ pixels already gives $\mathrm{FP}_c\approx7{,}900$ and $\mathrm{TI}_c\approx0.0004$, so the term is close to its maximum of one.
+In the CE loss, the same predictions cost only about $-\ln0.99\approx0.01$ per pixel.
+
+For a class that is absent from most batches, CE~+~FT (all) therefore mainly teaches the model not to predict it, which is the mechanism behind H2.
+CE~+~FT (present) avoids this, because absent classes are not part of $C$.
+
+\subsection{Training samples and inference}
+\label{sec:sampling}
+
+The network is trained on random $256\times256$ crops of the full-resolution images.
+If an image contains a needle, the crop is placed so that a randomly chosen needle pixel lies inside it with a probability of 0.5, called the needle probability below.
+Otherwise, it is placed uniformly at random.
+This oversamples the needle in a simpler way than the per-class patch sampling of Andersen et al.
+
+Each crop is flipped horizontally and vertically with probability 0.5 each, and its intensities are gamma-corrected with a gamma value drawn uniformly between 0.5 and 1.5.
+Pixel values are then normalised with the ImageNet mean and standard deviation.
+
+At test time, each full image is processed in a single forward pass, which is possible because the image sizes in the dataset are multiples of 32 (Section~\ref{sec:dataset}).
+Every pixel is assigned the class with the highest probability.

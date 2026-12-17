@@ -1,0 +1,53 @@
+\usepackage{dirtytalk} % for \say quotation
+\usepackage{marginnote} % for margin notes
+\usepackage{minipage-marginpar} % for the minipagewithmarginpars environment that allows marginpar commands in a minipage
+\usepackage{amsfonts} % \mathbb
+\usepackage{minted} % for source code inclusion
+\usepackage{attachfile2} % for attaching files to the PDF
+\usepackage{pdfcomment} % for \pdftooltip command
+\usepackage{layout} % for the \layout{} command used for debugging tikz
+\usepackage{amsmath} % for aligned environment
+
+% for subfigures
+\usepackage{caption}
+\usepackage{subcaption}
+
+% tikz
+\usepackage{tikz}
+\usetikzlibrary{patterns}
+\usetikzlibrary{matrix}
+\usetikzlibrary{decorations}
+\usetikzlibrary{decorations.pathreplacing}
+
+\newcommand{\varname}[1]{\texttt{\textcolor{teal}{#1}}}
+\newcommand{\typename}[1]{\texttt{\textcolor{purple}{#1}}}
+\newcommand{\classname}[1]{\typename{#1}}
+\newcommand{\methodname}[1]{\texttt{\textcolor{blue}{#1}}}
+\newcommand{\funcname}[1]{\methodname{#1}}
+\newcommand{\packagename}[1]{\texttt{#1}}
+\newcommand{\filename}[1]{\texttt{#1}}
+\newcommand{\keywordname}[1]{\texttt{#1}}
+\newcommand{\valuename}[1]{\texttt{#1}}
+\newcommand{\commandname}[1]{\texttt{#1}}
+\newcommand{\conceptname}[1]{\syntaxconceptcolor{#1}}
+\newcommand{\regname}[1]{\texttt{#1}}
+\newcommand{\instname}[1]{\texttt{#1}}
+
+\newcommand{\textdesc}[1]{\textit{\textbf{#1}}}
+\newcommand{\descitem}[1]{\item \textdesc{#1}}
+\newcommand{\subpart}[1]{\textcolor{teal}{$\vartriangleright$} #1}
+\newcommand{\quoted}[1]{\textsl{\say{#1}}}
+\newcommand{\term}[1]{\textsl{#1}}
+\newcommand{\highlight}[1]{\textcolor{olive}{#1}}
+
+\newcommand{\includeSVG}[1]{
+\includegraphics[scale=1.0]{./material/gen/#1.pdf}
+}
+\newcommand{\includeSVGfs}[1]{
+\includegraphics[width=\paperwidth]{./material/gen/#1.pdf}
+}
+\newcommand{\includeBitmap}[2]{
+\includegraphics[width=#2]{./material/src/#1}
+}
+
+\input{meta.tex}
